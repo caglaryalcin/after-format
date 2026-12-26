@@ -656,11 +656,9 @@ Function UnusedApps {
             "Clipchamp.Clipchamp", #Video editing app.
             "Microsoft.WindowsMaps", #Mapping and navigation app.
             "Microsoft.Advertising.Xaml", #Advertising SDK for apps.
-            "Microsoft.MixedReality.Portal", #Mixed Reality portal app for immersive experiences.
             "Microsoft.BingNews", #News aggregation app.
             "Microsoft.GetHelp", #Support and troubleshooting app.
             "Microsoft.Getstarted", #Introduction and tips app for Windows features.
-            "Microsoft.MicrosoftOfficeHub", #Central hub for Office apps and services.
             "Microsoft.OneConnect", #Connectivity and cloud services app.
             "Microsoft.People", #Contact management and social integration app.
             "Microsoft.Xbox.TCUI", #Xbox text, chat, and user interface services.
@@ -678,7 +676,6 @@ Function UnusedApps {
             "Microsoft.PowerAutomateDesktop", #Automation tool for desktop workflows.
             "Microsoft.WindowsSoundRecorder", #Audio recording app for Windows.
             "Microsoft.MicrosoftSolitaireCollection", #Solitaire game collection.
-            "Microsoft.GamingApp", #Likely related to Xbox or Windows gaming services.
             "*microsoft.windowscomm**", #Likely refers to communication services in Windows, specifics unclear.
             "MicrosoftCorporationII.QuickAssist", #Remote assistance app by Microsoft.
             "Microsoft.Todos", #Task management app.
@@ -690,11 +687,9 @@ Function UnusedApps {
             "Clipchamp.Clipchamp", #Video editing app.
             "Microsoft.WindowsMaps", #Mapping and navigation app.
             "Microsoft.Advertising.Xaml", #Advertising SDK for apps.
-            "Microsoft.MixedReality.Portal", #Mixed Reality portal app for immersive experiences.
             "Microsoft.BingNews", #News aggregation app.
             "Microsoft.GetHelp", #Support and troubleshooting app.
             "Microsoft.Getstarted", #Introduction and tips app for Windows features.
-            "Microsoft.MicrosoftOfficeHub", #Central hub for Office apps and services.
             "Microsoft.OneConnect", #Connectivity and cloud services app.
             "Microsoft.People" #Contact management and social integration app.
         
@@ -1623,13 +1618,23 @@ Function UnusedApps {
 
         Function RemoveRecall {
             Write-Host "Removing Windows 11 Recall..." -NoNewline
+
             try {
-                Silent
-                DISM /Online /Disable-Feature /FeatureName:"Recall"​ *>$null
-                Write-Host "[DONE]" -ForegroundColor Green -BackgroundColor Black
+                $recall = Get-WindowsOptionalFeature -Online -ErrorAction Stop |
+                Where-Object { $_.FeatureName -eq "Recall" }
+
+                if ($recall.State -eq "Enabled") {
+                    Disable-WindowsOptionalFeature -Online -FeatureName "Recall" `
+                        -NoRestart -ErrorAction Stop | Out-Null
+
+                    Write-Host "[DONE]" -ForegroundColor Green
+                }
+                else {
+                    Write-Host "[SKIPPED]" -ForegroundColor Yellow
+                }
             }
             catch {
-                Write-Host "[WARNING] $_" -ForegroundColor Red -BackgroundColor Black
+                Write-Host "[WARNING] $_" -ForegroundColor Red
             }
         }
 

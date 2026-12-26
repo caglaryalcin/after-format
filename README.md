@@ -75,7 +75,7 @@ Additionally, [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfil
 
 - Gallery folder disabled
 - Desktop button enabled on taskbar
-- News, interest, people icon, task view, multitask view, search, chat, and widgets removed from taskbar
+- News, interests, task view, multitask view, search, and widgets removed from taskbar
 - Category view disabled on taskbar
 - Always combine taskbar buttons
 

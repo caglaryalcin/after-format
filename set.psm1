@@ -1613,9 +1613,6 @@ Set WinScriptHost = Nothing
                 # Disable BingSearchEnabled
                 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Search" -Name "BingSearchEnabled" -Type DWord -Value 0
             
-                # Set CortanaConsent
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Search" -Name "CortanaConsent" -Type DWord -Value 0
-            
                 # Disable WebSearch
                 If (!(Test-Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search")) {
                     New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Force | Out-Null
@@ -2233,22 +2230,6 @@ Set WinScriptHost = Nothing
         
         DisableNews
 
-        Function HideTaskbarPeopleIcon {
-            Write-Host "Hiding People Icon from Taskbar..." -NoNewline
-            try {
-                If (!(Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People")) {
-                    New-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People" | Out-Null
-                }
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People" -Name "PeopleBand" -Type DWord -Value 0
-            }
-            catch {
-                Write-Host "[WARNING] $_" -ForegroundColor Red -BackgroundColor Black
-            }
-            Write-Host "[DONE]" -ForegroundColor Green -BackgroundColor Black
-        }
-
-        HideTaskbarPeopleIcon
-
         Function HideTaskbarTaskviewIcon {
             Write-Host "Hiding Taskview Icon from Taskbar..." -NoNewline
             try {
@@ -2295,19 +2276,6 @@ Set WinScriptHost = Nothing
 
         HideTaskbarSearch
 
-        Function RemoveTaskbarChat {
-            Write-Host "Removing Chat from Taskbar..." -NoNewline
-            try {
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\" -Name "TaskbarMn" -Type DWord -Value 0
-            }
-            catch {
-                Write-Host "[WARNING] $_" -ForegroundColor Red -BackgroundColor Black
-            }
-            Write-Host "[DONE]" -ForegroundColor Green -BackgroundColor Black
-        }
-
-        RemoveTaskbarChat
-		
         # Hide Taskbar Remove Widgets from the Taskbar
         Function RemoveTaskbarWidgets {
             Write-Host "Removing Widgets from Taskbar..." -NoNewline
@@ -2444,7 +2412,7 @@ Set WinScriptHost = Nothing
         Function EnableWSL {
             Write-Host "Enabling Windows Subsystem Linux..." -NoNewline
             try {
-                wsl --install --no-launch *>$null
+                wsl --install --no-distribution *>$null
                 Write-Host "[DONE]" -ForegroundColor Green -BackgroundColor Black
             }
             catch {
@@ -3538,11 +3506,9 @@ Function GithubSoftwares {
                     "Clipchamp.Clipchamp", #Video editing app.
                     "Microsoft.WindowsMaps", #Mapping and navigation app.
                     "Microsoft.Advertising.Xaml", #Advertising SDK for apps.
-                    "Microsoft.MixedReality.Portal", #Mixed Reality portal app for immersive experiences.
                     "Microsoft.BingNews", #News aggregation app.
                     "Microsoft.GetHelp", #Support and troubleshooting app.
                     "Microsoft.Getstarted", #Introduction and tips app for Windows features.
-                    "Microsoft.MicrosoftOfficeHub", #Central hub for Office apps and services.
                     "Microsoft.OneConnect", #Connectivity and cloud services app.
                     "Microsoft.People", #Contact management and social integration app.
                     "Microsoft.Xbox.TCUI", #Xbox text, chat, and user interface services.
@@ -3552,6 +3518,14 @@ Function GithubSoftwares {
                     "Microsoft.XboxSpeechToTextOverlay", #Speech-to-text services for Xbox gaming.
                     "Microsoft.M365Companions" #A companion app that connects Microsoft 365 services, offering quick access to recommendations, tips, cross-device features, and productivity tools integrated into Windows.
         
+                    if ($mode -eq "gaming") {
+                        $UninstallAppxPackages = $UninstallAppxPackages |
+                        Where-Object {
+                            $_ -notlike "Microsoft.Xbox*" -and
+                            $_ -ne "Microsoft.GamingApp"
+                        }
+                    }
+
                     $installedApps = Get-AppxPackage -AllUsers
             
                     Silent #silently
@@ -4339,7 +4313,6 @@ Function GithubSoftwares {
                             'MicrosoftWindows.Client.CoPilot',
                             'Microsoft.Windows.Ai.Copilot.Provider',
                             'Microsoft.Copilot',
-                            'Microsoft.MicrosoftOfficeHub',
                             'Microsoft.Edge.GameAssist',
                             'Microsoft.Office.ActionsServer',
                             'aimgr',
