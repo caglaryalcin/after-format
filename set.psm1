@@ -3633,6 +3633,40 @@ Function GithubSoftwares {
 
                 UninstallFaxAndScan
 
+                Function Remove-Copilot {
+                    Write-Host "Removing Microsoft Copilot..." -NoNewline
+
+                    $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Copilot'
+
+                    try {
+                        if (Test-Path -LiteralPath $key) {
+                            $uninstall = (Get-ItemProperty -LiteralPath $key -ErrorAction Stop).UninstallString
+
+                            if ($uninstall -notmatch '^"([^"]+)"\s+(.+)$') {
+                                throw "Invalid uninstall command."
+                            }
+
+                            $process = Start-Process -FilePath $Matches[1] -ArgumentList $Matches[2] -Verb RunAs -Wait -PassThru -ErrorAction Stop
+
+                            if ($process.ExitCode -ne 0) {
+                                throw "Uninstaller exited with code $($process.ExitCode)."
+                            }
+
+                            if (Test-Path -LiteralPath $key) {
+                                throw "Microsoft Copilot is still installed."
+                            }
+                        }
+
+                        Write-Host "[DONE]" -ForegroundColor Green -BackgroundColor Black
+                    }
+                    catch {
+                        Write-Host "[WARNING]" -ForegroundColor Yellow
+                        Write-Warning $_.Exception.Message
+                    }
+                }
+
+                Remove-Copilot
+
                 # Delete some folders from This PC
                 Function UnpinExplorer {
                     Write-Host "Deleting 3D Folders, Pictures, Videos, Music from This PC..." -NoNewline
