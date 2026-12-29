@@ -339,6 +339,7 @@ Function SystemSettings {
         DisableDefender
 
         Function SetKeyboardLayout {
+            $WarningPreference = 'SilentlyContinue'
             Write-Host "`nDo you want to " -NoNewline
             Write-Host "set the keyboard layout to UK or TR?" -ForegroundColor Yellow -NoNewline
             Write-Host "(y/n): " -ForegroundColor Green -NoNewline
